@@ -97,6 +97,17 @@ input[type=checkbox].pop:checked::after{animation:ckin .4s cubic-bezier(.3,1.6,.
 <div id="app"></div>
 <script>
 var KEY='mtn_v2',app=document.getElementById('app'),ang={},askDel=null,navOpen=false,cur=null,draft={name:'',type:'0',start:dk()},S,creating;
+var STARTER=[
+ ['Spirit \u00b7 Morning time with God',['Prayer','Devotional with Missy',"5 minutes on this week's memory verse"]],
+ ['Rule \u00b7 5 needle items done before Star Trek, TV or scrolling',[]],
+ ['Mind \u00b7 NARM book, 15 minutes (right after breakfast)',[]],
+ ['Mind \u00b7 Second book, 15 minutes (counseling, recovery or theology)',[]],
+ ['Work \u00b7 Knightwatch and AI, 1 hour (2 on a good day)',[]],
+ ['Body \u00b7 Walk 20 minutes (30 by week 3)',[]],
+ ['Body \u00b7 Mediterranean eating, about 1,800 calories',['Breakfast logged','Lunch logged','Dinner logged']],
+ ['Heart \u00b7 Connect with one person (and ask: am I speeding up?)',[]],
+ ['Night \u00b7 One chapter of fiction before Instagram',[]]];
+function starterItems(){return STARTER.map(function(g){return{id:uid(),text:g[0],done:false,subs:g[1].map(function(x){return{id:uid(),text:x,done:false}})}})}
 function dk(d){d=d||new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 function pd(k){var p=k.split('-');return new Date(+p[0],+p[1]-1,+p[2])}
 function addDays(k,n){var d=pd(k);d.setDate(d.getDate()+n);return dk(d)}
@@ -146,11 +157,11 @@ function colHTML(p){
     h+='</div>'});
   h+='</div>';
   h+=p.items.length<10?'<div class="addrow"><button class="btn" data-act="add" aria-label="Add Goal" style="font-size:1.4rem;line-height:1;padding:8px 22px">+</button><button class="addlbl" data-act="add">Add Goal</button></div>':'<div class="note">Maximum of 10 goals reached.</div>';
-  return h+'<div class="note">Checkmarks reset at midnight. Your goals stay.</div></section>'}
+  return h+'<div class="note">Checkmarks reset at midnight. Your goals stay. On a hard day, sober plus one goal is a win.</div></section>'}
 function ghost(){
   if(!creating)return '<button class="ghost" data-act="new"><span class="plus">+</span><b>Create New</b><small>Daily list, 1 week, 1 month or 90 days</small></button>';
   var o=[['0','Daily list','Resets each midnight'],['7','1 week','7 days'],['30','1 month','30 days'],['90','90 days','Build a habit']];
-  return '<div class="ghost"><b style="font-size:1.15rem">New Plan</b><input type="text" data-act="nname" enterkeyhint="done" maxlength="40" placeholder="Plan name" value="'+esc(draft.name)+'" style="margin-top:8px"><div class="plans">'+o.map(function(p){return '<button class="plan'+(draft.type===p[0]?' sel':'')+'" data-act="ctype" data-v="'+p[0]+'"><b>'+p[1]+'</b><span>'+p[2]+'</span></button>'}).join('')+'</div>'+(draft.type!=='0'?'<label class="sub">Start date<input type="date" data-act="nstart" value="'+draft.start+'" style="margin:6px 0 10px"></label>':'')+'<div class="row"><button class="btn" data-act="ccreate">Create</button><button class="btn2" data-act="ccancel">Cancel</button></div></div>'}
+  return '<div class="ghost"><b style="font-size:1.15rem">New Plan</b><input type="text" data-act="nname" enterkeyhint="done" maxlength="40" placeholder="Plan name" value="'+esc(draft.name)+'" style="margin-top:8px"><div class="plans">'+o.map(function(p){return '<button class="plan'+(draft.type===p[0]?' sel':'')+'" data-act="ctype" data-v="'+p[0]+'"><b>'+p[1]+'</b><span>'+p[2]+'</span></button>'}).join('')+'</div><button class="plan'+(draft.starter?' sel':'')+'" data-act="cstarter" style="width:100%;margin-bottom:10px"><b>'+(draft.starter?'\u2713 ':'')+'Start with my needle goals</b><span>9 daily goals for spirit, mind, work, body and heart</span></button>'+(draft.type!=='0'?'<label class="sub">Start date<input type="date" data-act="nstart" value="'+draft.start+'" style="margin:6px 0 10px"></label>':'')+'<div class="row"><button class="btn" data-act="ccreate">Create</button><button class="btn2" data-act="ccancel">Cancel</button></div></div>'}
 function render(){
   var b0=app.querySelector('.board'),sl=b0?b0.scrollLeft:0,st=b0?b0.scrollTop:0,s0=app.querySelector('.side'),ss=s0?s0.scrollTop:0;
   var cols=S.open.map(function(id){return S.plans.filter(function(p){return p.id===id})[0]}).filter(Boolean);
@@ -167,9 +178,10 @@ app.addEventListener('click',function(e){
   if(act==='nav'){navOpen=!navOpen;return render()}
   if(act==='new'){creating=true;navOpen=false;render();var g=app.querySelector('.ghost');g&&g.scrollIntoView({behavior:'smooth',inline:'start',block:'nearest'});return}
   if(act==='ctype'){draft.type=a.dataset.v;return render()}
+  if(act==='cstarter'){draft.starter=!draft.starter;return render()}
   if(act==='ccancel'){creating=false;return render()}
   if(act==='ccreate'){var n=+draft.type,nm=(draft.name||'').trim()||(n?{7:'1 Week',30:'1 Month',90:'90 Days'}[n]+' Plan':'Daily List');
-    var np={id:uid(),name:nm,type:n,start:n?(draft.start||dk()):dk(),items:[{id:uid(),text:'',done:false,subs:[]}],hist:{},day:dk()};
+    var np={id:uid(),name:nm,type:n,start:n?(draft.start||dk()):dk(),items:draft.starter?starterItems():[{id:uid(),text:'',done:false,subs:[]}],hist:{},day:dk()};
     S.plans.push(np);S.open.push(np.id);creating=false;draft={name:'',type:'0',start:dk()};save();return show(np.id)}
   var p=P(a);if(!p)return;
   if(act==='fmt'){document.execCommand(a.dataset.cmd);var ed=a.closest('.rtw').querySelector('.rte');p.desc=clean(ed.innerHTML);save();return}
